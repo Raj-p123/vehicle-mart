@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vehicle Mart - Second Hand Cars & Bikes</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">🚗 Vehicle Mart</a>
+            <ul class="nav-menu">
+                <li><a href="#" onclick="filterVehicles('all')">All</a></li>
+                <li><a href="#" onclick="filterVehicles('car')">Cars</a></li>
+                <li><a href="#" onclick="filterVehicles('bike')">Bikes</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1>Quality Second-Hand Vehicles</h1>
+            <p>Find your dream car or bike at unbeatable prices. Inspected & ready to ride!</p>
+        </div>
+    </header>
+
+    <section class="search-section">
+        <form method="GET" action="/" class="search-form">
+            <select name="type">
+                <option value="all" {% if filter_type == 'all' %}selected{% endif %}>All Vehicles</option>
+                <option value="car" {% if filter_type == 'car' %}selected{% endif %}>Cars</option>
+                <option value="bike" {% if filter_type == 'bike' %}selected{% endif %}>Bikes</option>
+            </select>
+    <input type="number" name="min_price" placeholder="Min Price ₹" value="{{ min_price or '' }}">
+    <input type="number" name="max_price" placeholder="Max Price ₹" value="{{ max_price or '' }}">
+
+            <button type="submit">Search</button>
+        </form>
+    </section>
+
+    <section class="vehicles-grid">
+        {% if vehicles %}
+            {% for vehicle in vehicles %}
+            <div class="vehicle-card">
+                <img src="{{ vehicle.image }}" alt="{{ vehicle.make }} {{ vehicle.model }}">
+                <div class="card-content">
+                    <h3>{{ vehicle.make }} {{ vehicle.model }}</h3>
+                    <p class="year">{{ vehicle.year }}</p>
+                <p class="price">₹{{ "{:,.0f}".format(vehicle.price) }}</p>
+
+                    <a href="#contact" class="buy-btn" onclick="inquire('{{ vehicle.make }} {{ vehicle.model }}')">Inquire Now</a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <p style="grid-column: 1 / -1; text-align: center; padding: 2rem; font-size: 1.2rem;">No vehicles match your criteria. <a href="/">View all</a></p>
+        {% endif %}
+    </section>
+
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        <div class="flash-messages">
+          {% for message in messages %}
+            <div class="alert">{{ message }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    {% endwith %}
+
+    <section id="contact" class="contact-section">
+        <h2>Get In Touch for Purchase</h2>
+        <form method="POST" action="/contact" class="contact-form">
+            <input type="text" name="name" placeholder="Your Name *" required>
+            <input type="email" name="email" placeholder="Your Email *" required>
+            <textarea name="message" placeholder="Vehicle interested in & your message..." required></textarea>
+            <button type="submit">Send Inquiry</button>
+        </form>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 Vehicle Mart. All rights reserved | Simple & User-Friendly Second-Hand Market</p>
+    </footer>
+
+    <script>
+        function filterVehicles(type) {
+            const form = document.querySelector('.search-form');
+            form.querySelector('select[name="type"]').value = type;
+            form.submit();
+        }
+        function inquire(vehicle) {
+            document.querySelector('textarea[name="message"]').placeholder = `Interested in ${vehicle}. Add details...`;
+            document.querySelector('textarea[name="message"]').value = `Interested in ${vehicle}`;
+            document.querySelector('#contact').scrollIntoView({behavior: 'smooth'});
+        }
+    </script>
+</body>
+</html>
